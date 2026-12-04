@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>分摊校验</title><style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+background:#f5f6f8;color:#1f2329;padding:22px}
+.panel{background:#fff;border:1px solid #e5e6eb;border-radius:6px;padding:16px 18px;margin-bottom:14px;max-width:860px}
+h3{margin:0 0 12px;font-size:16px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid #e5e6eb;padding:8px 10px;text-align:left}
+th{background:#f7f8fa;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.bad td{background:#fff7e8}
+.err{background:#fdecec;border:1px solid #d54941;color:#a3121a;border-radius:4px;
+padding:9px 12px;margin:12px 0;font-weight:600}
+.ok{background:#e8f7ee;border:1px solid #2e9e5b;color:#1b6b3d;border-radius:4px;
+padding:9px 12px;margin:12px 0;font-weight:600}
+.hint{color:#8a8f99;font-size:12px;margin-top:8px}
+.tag{display:inline-block;background:#e8f3ff;color:#0052d9;border:1px solid #0052d9;
+border-radius:10px;padding:1px 9px;font-size:12px;margin-left:6px}
+</style></head><body><div class="panel"><h3>提成分摊校验 <span class="tag">与 Excel「校验」列同一判据</span></h3><table data-split="1"><thead><tr><th>分摊对象代号</th><th class="num">分摊比例(%)</th><th class="num">按比例拆分金额(元)</th><th>校验</th></tr></thead><tbody><tr class="bad"><td>S01</td><td class="num">60.00</td><td class="num">27000.00</td><td>—</td></tr><tr class="bad"><td>S02</td><td class="num">30.00</td><td class="num">13500.00</td><td>—</td></tr><tr class="bad"><td>S03</td><td class="num">0.00</td><td class="num">0.00</td><td>—</td></tr><tr><td><b>合计</b></td><td class="num"><b>90.00</b></td><td class="num">—</td><td>—</td></tr></tbody></table><div class="err" data-check="split-error">✕ 分摊比例合计为 90.00%，必须等于 100.00%</div><div class="hint">Excel 的「校验」列公式：IF(SUM(B2:B7)=100%,"通过","错误：分摊合计="&amp;TEXT(SUM(B2:B7),"0.00")&amp;"%，必须等于 100%")。本页为同一判据的可视化呈现（Excel 无法在无头环境截图，故以此页作为截图证据）。</div></div></body></html>

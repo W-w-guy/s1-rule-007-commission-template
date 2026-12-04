@@ -1,0 +1,6 @@
+category_id,category,example_ids
+K1,全额累进口径,EX1 EX3 EX5 EX6 EX7
+K2,超额累进口径,EX2 EX4 EX8
+K3,续约系数,EX3 EX4
+K4,区间边界,EX5 EX6 EX7
+K5,单笔上限,EX8
