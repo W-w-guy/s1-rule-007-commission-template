@@ -70,7 +70,7 @@ def main():
     has_excess = "超额累进" in t and "示例 B" in t and "45000.00" in t
     check("[AC2] V06 说明文档分别给出全额累进（示例 A）与超额累进（示例 B）的完整计算过程",
           has_full and has_excess,
-          "全额示例命中 %s / 超额示例命中 %s（75000.00 与 45000.00 元均出现=%s）"
+          "全额示例命中 %s / 超额示例命中 %s（7500000 分与 4500000 分均出现=%s）"
           % (has_full, has_excess, ("75000.00" in t and "45000.00" in t)))
 
     cmp1 = E.compare_modes(E.EX_BASE_FEN, E.EX_TARGET_FEN)
