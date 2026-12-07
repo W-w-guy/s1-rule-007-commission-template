@@ -1,27 +1,27 @@
-# Ubuntu 侧复核日志 · 2026-12-07T07:42:20Z · Python 3.12.3 · 全新 git clone @ 97cd2f8
-## uname: Linux 7.0.0-38-generic
+# Ubuntu 侧复核日志 · 2026-12-07T07:52:35Z · Python 3.12.3 · Linux 7.0.0-38-generic
+# 来源：git clone 提交 0d71727 后，解压 dist/rule2654.zip 到全新空目录 /tmp/x2654c 直接跑，不依赖仓库里的任何已生成文件
 
-## 1) zip sha256 与 SHA256SUMS 校验
-e7b9c4d49b876f514d8fee5b7ffb5bc5a9427cf61d5e44c8a44a452b61915190  dist/rule2654.zip
-SHA256SUMS OK 条数=35
-不一致条数=0
+## 1) zip 与校验和
+1d96a2bd04abb15056534fa22d39792d122e8f499402c8db7aba2d881688edcc  rule2654.zip
+SHA256SUMS OK=35
+SUMS 不一致=0
 
-## 2) gen 幂等（重跑 gen 后再校验和）
+## 2) gen 幂等
 examples=8 categories=5
-重跑后 OK 条数=35
-重跑后不一致条数=0
+重跑 gen 后 OK=35
+重跑后不一致=0
 
 ## 3) verify
 
-SUMMARY 23/23 PASS
+SUMMARY 24/24 PASS
 
 ## 4) pytest
 .........                                                                [100%]
-9 passed in 0.21s
+9 passed in 0.22s
 
 ## 5) mutate
 MUTATION PASS（12/12 被抓到）
 
 ## 6) inject
 交付树只读校验：OK 未改动
-INJECT PASS（抓到 14/14，未抓 0，注入失效 0）
+INJECT PASS（抓到 15/15，未抓 0，注入失效 0）
