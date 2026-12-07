@@ -124,5 +124,9 @@ INJECT = [
      "pkg/render.py",
      '"## 六、金额精度与分摊校验", "",',
      '"## 六、金额精度与分摊校验", "", \'<a href="https://cdn.example.com/tpl.xlsx">在线模板</a>\',',
-)
+),
+    ("I15", "结构", "CSV 写回 CRLF（跨平台校验和必失败）",
+     "kitlib/tables.py",
+     '                           lineterminator="\\n")',
+     '                           lineterminator="\\r\\n")'),
 ]

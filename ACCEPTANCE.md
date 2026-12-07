@@ -69,5 +69,5 @@
 ## 汇总
 
 ```
-SUMMARY 23/23 PASS
+SUMMARY 24/24 PASS
 ```

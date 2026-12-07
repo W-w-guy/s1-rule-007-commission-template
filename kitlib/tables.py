@@ -7,7 +7,12 @@ import os
 
 def write_csv(path, cols, rows):
     with open(path, "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+        # 必须显式 lineterminator="\n"：csv 模块默认写入 "\r\n"，
+        # open(newline="") 只是不让 open 再翻译一次，并不改变 csv 自己写的换行。
+        # 后果：zip 内是 CRLF、git 树是 LF（.gitattributes / autocrlf 会归一），
+        # 买家 clone 后 sha256sum -c 立刻 FAILED（#2584 实测 5 条 FAILED）。
+        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore",
+                           lineterminator="\n")
         w.writeheader()
         for r in rows:
             w.writerow(r)
@@ -16,7 +21,7 @@ def write_csv(path, cols, rows):
 
 def write_csv_rows(path, header, rows):
     with open(path, "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(header)
         for r in rows:
             w.writerow(r)

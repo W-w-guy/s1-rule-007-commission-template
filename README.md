@@ -6,10 +6,10 @@
 
 ```
 python tools/gen.py             # 重新生成 docs/ 下全部交付物
-python tools/verify.py          # 逐条断言 AC（23 条），任何一条失败即非零退出
+python tools/verify.py          # 逐条断言 AC（24 条），任何一条失败即非零退出
 python -m pytest tests -q       # 用例逐条比对 CSV 期望值
 python tools/mutate.py          # 变异测试：改坏引擎 12 处，每处都必须让 verify 变红
-python tools/inject.py          # 缺陷注入：改坏产物与文案 14 处，每处都必须让 verify 变红
+python tools/inject.py          # 缺陷注入：改坏产物与文案 15 处，每处都必须让 verify 变红
 python tools/build_docs.py      # 由实跑结果重生成 README / DATA_PROVENANCE / ACCEPTANCE
 python tools/make_zip.py        # 打包 + SHA256SUMS
 ```
@@ -27,7 +27,7 @@ python tools/make_zip.py        # 打包 + SHA256SUMS
 | `docs/split_check_ok.html` | 分摊合计 100.00% 的通过页（正向对照） |
 | `docs/shots/` | 2 张真实浏览器截图：分摊校验错误 / 通过 |
 | `tools/inject.py` | 缺陷注入器（14 处：改坏产物与文案，每处都必须让 verify 变红） |
-| `tools/verify.py` | AC 断言器（23 条，非零退出可接 CI） |
+| `tools/verify.py` | AC 断言器（24 条，非零退出可接 CI） |
 | `tools/mutate.py` | 变异测试（12 处：改规则，每处先重跑 gen 再断言） |
 | `tools/pii_scan.py` | PII 扫描（手机 / 邮箱 / 身份证 / 银行卡） |
 | `report/` | 本次双平台实跑日志（打包时快照，不参与校验和） |

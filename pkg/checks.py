@@ -217,3 +217,26 @@ def main():
           not _thin, "过小或缺失 %s" % (_thin or "无（xlsx %d B / md %d B）"
                                         % (os.path.getsize(os.path.join(DOCS, "commission_rule.xlsx")),
                                            os.path.getsize(os.path.join(DOCS, "commission_rule.md")))))
+
+
+    # ---------- 跨平台：被校验和覆盖的文本文件必须纯 LF ----------
+    # 为什么必须硬查：csv 模块默认 lineterminator="\r\n"，open(newline="")
+    # 只阻止 open 再翻译一次，不改变 csv 自己写什么。后果是 zip 内 CRLF、
+    # git 树 LF，买家 clone 后 sha256sum -c 立刻 FAILED（#2584 实测 5 条）。
+    # 本机自检发现不了——因为本机 zip 里就是 CRLF，自己跟自己一致。
+    _sums = os.path.join(ROOT, "SHA256SUMS.txt")
+    _cr = []
+    if os.path.exists(_sums):
+        for _ln in open(_sums, encoding="utf-8"):
+            _ln = _ln.strip()
+            if not _ln or _ln.startswith("#"):
+                continue
+            _rel = _ln.partition("  ")[2]
+            _fp = os.path.join(ROOT, _rel.replace("/", os.sep))
+            if os.path.exists(_fp) and open(_fp, "rb").read().count(b"\r\n"):
+                _cr.append(_rel)
+    check("[结构] V24 被校验和覆盖的文本文件全部为纯 LF（无 CRLF，跨平台可直接校验）",
+          not _cr, "含 CRLF 的文件 %s" % (_cr or "无（%d 条全部纯 LF）" %
+                                          len([l for l in open(_sums, encoding="utf-8")
+                                               if l.strip() and not l.startswith("#")])
+                                          if os.path.exists(_sums) else "无清单"))
