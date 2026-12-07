@@ -149,3 +149,71 @@ def main():
                 t2 = open(os.path.join(root, f), encoding="utf-8", errors="replace").read()
                 ext += len(re.findall(r'(?:src|href)="https?://', t2))
     check("[结构] V17 交付树内无外链、无境外 SDK", ext == 0, "外链命中 %d 处" % ext)
+
+
+    # ---------- 自洽类：两份清单必须同源，锚点必须还活着 ----------
+    # 为什么需要：变异/注入清单存在两处（spec.json 与 pkg/matrix.py），
+    # 改一份不改另一份时，运行时读的是另一份，于是「改坏后测试不变红」会被
+    # 误读成「判据太弱」。#2580 实测踩过，此处用断言锁死。
+    import matrix as MX
+    import json as _json
+    _spec = _json.load(open(os.path.join(ROOT, "spec.json"), encoding="utf-8"))
+    same = [tuple(x) for x in _spec["mutations"]] == [tuple(x) for x in MX.MUT]
+    check("[结构] V18 spec.json 的 mutations 与 pkg/matrix.py 的 MUT 逐条相同",
+          same, "spec %d 条 / matrix %d 条 / 逐条相同=%s"
+          % (len(_spec["mutations"]), len(MX.MUT), same))
+
+    # 锚点必须仍是源文件里的**整行**，否则注入/变异会报 INVALID，
+    # 那种「抓不到」是注入本身失效，不是判据失效——必须提前发现。
+    dead = []
+    # MUT 是 4 元组 (名称, 相对路径, 原文, 改坏)，INJECT 是 6 元组
+    # (编号, AC, 描述, 相对路径, 原文, 改坏)；统一取末尾三项，别写死下标。
+    for _grp in (MX.INJECT, MX.MUT):
+        for item in _grp:
+            rel, old = item[-3], item[-2]
+            fp = os.path.join(ROOT, rel.replace("/", os.sep))
+            src = open(fp, encoding="utf-8").read() if os.path.exists(fp) else ""
+            if old not in src:
+                dead.append("%s:%s" % (item[0], rel))
+    check("[结构] V19 变异与注入的锚点全部仍在源文件里（否则报 INVALID 而非 MISSED）",
+          not dead, "失效锚点 %s" % (dead or "无（%d 条锚点全部命中）" % (len(MX.INJECT) + len(MX.MUT))))
+
+
+    # ---------- 范围类：工单【本单范围】点名过、但不属于 4 条 AC 的口径 ----------
+    # 为什么单独查：工单的【本单范围】与【交付物】是两套判据，只满足 AC 会漏掉
+    # 一半交付要求（#2079 实测缺三样仍 AC 全过）。这里把点名的口径逐条落成断言。
+    _md = md()
+    from openpyxl import load_workbook as _lw
+    _wb = _lw(os.path.join(DOCS, "commission_rule.xlsx"), data_only=False)
+    _ws = _wb["规则主表"]
+    _kv = {r[0].value: (r[1].value if len(r) > 1 else "") for r in _ws.iter_rows() if r and r[0].value}
+    _note = {r[0].value: (r[2].value if len(r) > 2 else "") for r in _ws.iter_rows() if r and r[0].value}
+    _hit_md = ("实收金额" in _md) and ("折扣" in _md)
+    _hit_x = ("实收金额" in str(_note.get("提成基数口径", ""))) and ("折扣" in str(_note.get("提成基数口径", "")))
+    check("[范围] V20 工单点名的「超权限折扣合同按实收金额计基数」已落在 xlsx 与说明文档两处",
+          _hit_md and _hit_x,
+          "说明文档命中=%s / xlsx 说明列命中=%s（口径原文：%s）" % (_hit_md, _hit_x, E.DISCOUNT_BASE_RULE))
+
+    _roles = str(_kv.get("适用角色", ""))
+    _biz = str(_kv.get("业务类型", ""))
+    check("[范围] V21 适用角色三类、业务类型四类与工单原文逐字一致",
+          all(x in _roles for x in ("业务员", "资深业务员", "招商主管"))
+          and all(x in _biz for x in ("新签", "续约", "扩租", "转介绍")),
+          "适用角色=%s / 业务类型=%s" % (_roles, _biz))
+
+    _bk = str(_kv.get("提成基数口径", ""))
+    check("[范围] V22 提成基数口径三种备选都列在模板里（首年租金实收 / 合同总额 / 首期款）",
+          all(x in _bk for x in ("首年租金实收", "合同总额", "首期款")), "实测=%s" % _bk)
+
+    # 交付物完整性：工单【交付物】点名两样，逐样断言存在且非空（空壳等于没交）
+    _files = {"docs/commission_rule.xlsx": 20000, "docs/commission_rule.md": 4000}
+    _thin = []
+    for _rel, _min in _files.items():
+        _p = os.path.join(ROOT, _rel.replace("/", os.sep))
+        _sz = os.path.getsize(_p) if os.path.exists(_p) else 0
+        if _sz < _min:
+            _thin.append("%s(%d B)" % (_rel, _sz))
+    check("[范围] V23 工单【交付物】点名的两样（Excel 模板 / 说明文档）都在包内且非空壳",
+          not _thin, "过小或缺失 %s" % (_thin or "无（xlsx %d B / md %d B）"
+                                        % (os.path.getsize(os.path.join(DOCS, "commission_rule.xlsx")),
+                                           os.path.getsize(os.path.join(DOCS, "commission_rule.md")))))

@@ -59,6 +59,8 @@ def readme(spec, n_verify):
          "python tools/verify.py          # 逐条断言 AC（%d 条），任何一条失败即非零退出" % n_verify,
          "python -m pytest tests -q       # 用例逐条比对 CSV 期望值",
          "python tools/mutate.py          # 变异测试：改坏引擎 %d 处，每处都必须让 verify 变红" % len(spec["mutations"]),
+         "python tools/inject.py          # 缺陷注入：改坏产物与文案 %d 处，每处都必须让 verify 变红"
+         % len(spec.get("inject", [])),
          "python tools/build_docs.py      # 由实跑结果重生成 README / DATA_PROVENANCE / ACCEPTANCE",
          "python tools/make_zip.py        # 打包 + SHA256SUMS", "```", ""]
     deps = spec.get("deps")
@@ -72,7 +74,8 @@ def readme(spec, n_verify):
     for path, desc in spec["deliverables"]:
         L.append("| `%s` | %s |" % (path, desc))
     L += ["| `tools/verify.py` | AC 断言器（%d 条，非零退出可接 CI） |" % n_verify,
-          "| `tools/mutate.py` | 变异测试（%d 处） |" % len(spec["mutations"]),
+          "| `tools/mutate.py` | 变异测试（%d 处：改规则，每处先重跑 gen 再断言） |"
+          % len(spec["mutations"]),
           "| `tools/pii_scan.py` | PII 扫描（手机 / 邮箱 / 身份证 / 银行卡） |",
           "| `report/` | 本次双平台实跑日志（打包时快照，不参与校验和） |", "",
           "## 口径说明", ""]

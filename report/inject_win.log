@@ -1,0 +1,18 @@
+# tools/inject.py @ win  (rc=0)
+[ OK ] 原件必须全绿 rc=0 SUMMARY 23/23 PASS
+[CAUGHT] I01 [AC1] 12 字段少写「失效日期」 -> 测试正确地变红了 SUMMARY 20/23 PASS
+[CAUGHT] I02 [AC1] 字段顺序调换（生效日期/失效日期 互换） -> 测试正确地变红了 SUMMARY 21/23 PASS
+[CAUGHT] I03 [AC2] EX8 不再走单笔上限（cap=False） -> 测试正确地变红了 SUMMARY 22/23 PASS
+[CAUGHT] I04 [AC2] 说明文档丢掉「示例 B：超额累进」标题 -> 测试正确地变红了 SUMMARY 22/23 PASS
+[CAUGHT] I05 [AC3] 分摊校验放宽成「合计≥90% 即通过」 -> 测试正确地变红了 SUMMARY 20/23 PASS
+[CAUGHT] I06 [AC3] 空白模板丢掉了「校验」列（Excel 侧不再报错） -> 测试正确地变红了 SUMMARY 22/23 PASS
+[CAUGHT] I07 [AC3] 校验页错误标记改名，截图与判据脱节 -> 测试正确地变红了 SUMMARY 21/23 PASS
+[CAUGHT] I08 [AC4] 扣回第一档从 [0,6) 改成 [0,3)（5 个月漏判） -> 测试正确地变红了 SUMMARY 21/23 PASS
+[CAUGHT] I09 [AC4] 说明文档删掉「不涉及任何真实薪酬」声明 -> 测试正确地变红了 SUMMARY 21/23 PASS
+[CAUGHT] I10 [结构] 阶梯下限改成开区间（8000bp 掉回 0–80% 档） -> 测试正确地变红了 SUMMARY 20/23 PASS
+[CAUGHT] I11 [结构] 续约系数 50% 改成 60% -> 测试正确地变红了 SUMMARY 20/23 PASS
+[CAUGHT] I12 [结构] 全额累进不再截单笔上限 -> 测试正确地变红了 SUMMARY 21/23 PASS
+[CAUGHT] I13 [结构] 分摊拆分丢掉末位余数（各份之和 ≠ 原额） -> 测试正确地变红了 SUMMARY 21/23 PASS
+[CAUGHT] I14 [结构] 说明文档混入一条外部链接 -> 测试正确地变红了 SUMMARY 22/23 PASS
+交付树只读校验：OK 未改动
+INJECT PASS（抓到 14/14，未抓 0，注入失效 0）

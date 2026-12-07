@@ -5,8 +5,8 @@
 | 项 | 值 |
 | --- | --- |
 | 生成脚本 | `pkg/engine.py`（示例定义与业务规则）+ `tools/gen.py`（写出 docs/） |
-| 生成脚本 sha256 | `7d0b726d4d56ef6eaff302b2643d94b11c84c80c59d89a5382752317a1f21811` |
-| 渲染脚本 sha256 | `b114674be9d292fb966f2a06db27c074619b9316459f6885ca1cc9f7ed90ff75` |
+| 生成脚本 sha256 | `e2ca09fc3f478f345a8a9c52fe73617c6cf9a49f5e43853ec4849b63ded7b69b` |
+| 渲染脚本 sha256 | `d34dd2d34be020bcd8d11525580ebbae089e030fa9a2e721b7e469edf1d5cac4` |
 | 随机性 | **无随机**。阶梯比例、上限、扣回档位与示例输入均为手写固定常量；金额一律整数分运算，按分 half-up 取整（不用 round()）；无随机、不依赖浮点与 tzdata；同一脚本在任何机器重跑产出字节级一致（已在 Windows 与 Ubuntu 两侧核对 sha256） |
 | 种子 | 不适用（无随机数生成器） |
 | 重跑命令 | `python tools/gen.py` |

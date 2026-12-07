@@ -3,7 +3,8 @@
 
 为什么需要它：verify 全绿只说明「我的断言都过了」，不说明「这些断言能抓到错」。
 一个恒真的断言（比如把 8 写进比较式两边）永远 PASS，也永远抓不到任何缺陷。
-所以本工具往交付件里**刻意注入 18 处缺陷**，每一处都必须让 verify 变红。
+所以本工具往交付件里**刻意注入 14 处缺陷**，每一处都必须让 verify 变红。
+清单在 pkg/matrix.py 的 INJECT（与 MUT 分开存：MUT 改规则，INJECT 改产物与文案）。
 
 三条铁律（都踩过）：
   1) 注入后必须先断言「文件内容真的变了」—— 锚点没命中要报 INVALID，
@@ -12,7 +13,7 @@
   3) 任一注入只要让 verify 非零退出即算「抓到」，并打印变红的那一行作为证据。
 
 用法：
-    python tools/inject.py            # 跑全部 18 处
+    python tools/inject.py            # 跑全部 14 处
     python tools/inject.py --only AC3 # 只跑某条 AC 的注入
 """
 import argparse
@@ -62,8 +63,14 @@ def run_verify(root):
     env = dict(ENV)
     gen = os.path.join("tools", "gen.py")
     if os.path.exists(os.path.join(root, gen)):
-        subprocess.run([sys.executable, gen], cwd=root, env=env,
-                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+        g = subprocess.run([sys.executable, gen], cwd=root, env=env,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        # ★ gen 失败必须当场报出来：注入若把源码改成语法错，gen 会静默失败，
+        #   随后 verify 读到的仍是**上一轮的旧产物** → 全绿 → 被记成 MISSED，
+        #   看起来像「判据太弱」，实际是注入本身没生效（I14 首轮就是这样）。
+        if g.returncode != 0:
+            return -99, "gen 失败 rc=%d：%s" % (
+                g.returncode, ((g.stderr or g.stdout or "").strip().splitlines() or [""])[-1]), []
     r = subprocess.run([sys.executable, os.path.join("tools", "verify.py")],
                        cwd=root, env=env, capture_output=True, text=True,
                        encoding="utf-8", errors="replace")
@@ -108,6 +115,12 @@ def main():
             continue
         open(fp, "w", encoding="utf-8", newline="\n").write(patched)
         rc2, tail2, fails = run_verify(cand)
+        if rc2 == -99:
+            # 注入让生成器直接崩了：产物没重生成，这一轮不能算「抓到」也不能算
+            # 「没抓到」，只能算注入无效 —— 否则会污染 MISSED 计数。
+            print("[INVALID] %s [%s] %s -> %s" % (iid, ac, desc, tail2))
+            invalid += 1
+            continue
         if rc2 == 0:
             print("[MISSED] %s [%s] %s -> verify 仍然全绿，该判据对这类缺陷无判别力"
                   % (iid, ac, desc))

@@ -10,8 +10,12 @@ import os
 import sys
 import zipfile
 
-SKIP_DIRS = {"__pycache__", ".git", "report", ".pytest_cache", ".hypothesis",
-             "_frames"}
+# SKIP_DIRS：zip 与 SHA256SUMS 都排除。
+SKIP_DIRS = {"__pycache__", ".git", ".pytest_cache", ".hypothesis", "_frames"}
+# SUMS_SKIP_DIRS：**进 zip 但排不进校验和**的目录。report/ 是实跑日志快照，
+# 每次跑测试内容都变，列进校验和会让买家跑一遍就 mismatch（#2757 实测）；
+# 但它是交付证据，买家要能打开看，所以必须留在 zip 里。
+SUMS_SKIP_DIRS = {"report"}
 SKIP_FILES = {"SHA256SUMS.txt"}
 # 不进 SHA256SUMS **但仍在 zip 里**的文件：xlsx 是 zip、条目带本地时间与
 # create_system，openpyxl 每次写出的字节都不同（实测重跑 gen 后恰好 1 条不一致）。
@@ -56,7 +60,8 @@ def build(root, zip_path):
         return 2
     keep = [it for it in items
             if os.path.splitext(it[0])[1].lower() not in SUMS_SKIP_EXT
-            and not it[1].startswith(SUMS_SKIP_PREFIX)]
+            and not it[1].startswith(SUMS_SKIP_PREFIX)
+            and it[1].split("/")[0] not in SUMS_SKIP_DIRS]
     sums, n = write_sums(root, keep)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_STORED) as z:
         for fp, rel in items + [(sums, "SHA256SUMS.txt")]:
